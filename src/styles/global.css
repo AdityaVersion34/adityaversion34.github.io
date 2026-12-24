@@ -12,7 +12,6 @@
   --rule: light-dark(#d5d9db, #2c3136);
   --accent: light-dark(#8a5a00, #f0b95b);
   --room: light-dark(#e9ecec, #101315);
-  --lit: light-dark(#f8f9f7, #2a2620);
   --shadow: light-dark(#c5cbcd, #07090a);
 
   /* Chart series, in order. */

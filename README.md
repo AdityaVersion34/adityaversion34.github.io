@@ -195,4 +195,13 @@ Replace `public/resume.pdf` and keep the file name.
 
 ### Home page panel
 
-Swap `<Monogram size="large" />` in `src/pages/index.astro` for any component.
+It shows a picture made of text characters, lit by the visitor's pointer: a cavern in the dark theme, a sunrise in the light one. If there are several for a theme, each visit gets a random one.
+
+A scene has two parts:
+
+- `scripts/scenes/cavern.mjs` describes the shapes. After changing it, run `npm run bake -- cavern` to update `src/scenes/cavern.relief`.
+- `src/scenes/cavern.ts` sets the light, the colours, the little people, and where the light rests. Changes show at once.
+
+To add a scene, make both files, then add it to the list in `src/scenes/index.ts`.
+
+To use something else for the panel, swap `<Scene />` in `src/pages/index.astro` for any component.

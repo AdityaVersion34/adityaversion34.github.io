@@ -1,19 +1,9 @@
 ---
 import { GLYPHS, REST, shadowPath, toPath } from '../lib/shadow';
-
-interface Props {
-  size: 'small' | 'large';
-}
-
-const { size } = Astro.props;
-// The small one sits inside a link that already has a text label.
-const a11y =
-  size === 'small'
-    ? ({ 'aria-hidden': 'true' } as const)
-    : ({ role: 'img', 'aria-label': 'AV' } as const);
 ---
 
-<svg class={size} viewBox="0 0 160 100" overflow="visible" data-monogram {...a11y}>
+<!-- Hidden from screen readers: the name next to it says the same. -->
+<svg viewBox="0 0 160 100" overflow="visible" aria-hidden="true" data-monogram>
   <path class="shadow" d={shadowPath(REST)}></path>
   {GLYPHS.map((glyph) => <path d={toPath(glyph)} />)}
 </svg>
@@ -21,16 +11,8 @@ const a11y =
 <style>
   svg {
     display: block;
-    fill: var(--ink);
-  }
-
-  .small {
     width: 40px;
-  }
-
-  .large {
-    width: min(46%, 26rem);
-    max-height: 50%; /* leaves room for the shadow in the short band on tablets */
+    fill: var(--ink);
   }
 
   .shadow {
@@ -39,16 +21,13 @@ const a11y =
 </style>
 
 <script>
-  import { REST, clampLight, shadowPath, type Pt } from '../lib/shadow';
+  import { REST, clampLight, shadowPath } from '../lib/shadow';
 
-  const marks = [...document.querySelectorAll<SVGSVGElement>('svg[data-monogram]')].map((svg) => ({
-    svg,
-    shadow: svg.querySelector<SVGPathElement>('.shadow')!,
-    room: svg.closest<HTMLElement>('[data-lamp-room]'),
-    light: REST,
-  }));
+  const svg = document.querySelector<SVGSVGElement>('svg[data-monogram]')!;
+  const shadow = svg.querySelector<SVGPathElement>('.shadow')!;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+  let light = REST;
   let pointer: DOMPoint | null = null;
   let frame = 0;
   let last = 0;
@@ -56,32 +35,18 @@ const a11y =
   function draw(now: number) {
     const dt = last ? now - last : 16;
     const ease = reducedMotion.matches ? 1 : 1 - Math.exp(-dt / 60);
-    let moving = false;
 
-    for (const mark of marks) {
-      const toScreen = mark.svg.getScreenCTM()!;
-      let target = REST;
-      if (pointer) {
-        const p = pointer.matrixTransform(toScreen.inverse());
-        target = clampLight([p.x, p.y]);
-      }
-
-      const [x, y] = mark.light;
-      const dx = target[0] - x;
-      const dy = target[1] - y;
-      const settled = Math.hypot(dx, dy) < 0.1;
-      const light: Pt = settled ? target : [x + dx * ease, y + dy * ease];
-      mark.light = light;
-      moving ||= !settled;
-
-      mark.shadow.setAttribute('d', shadowPath(light));
-      if (mark.room) {
-        const lamp = new DOMPoint(...light).matrixTransform(toScreen);
-        const box = mark.room.getBoundingClientRect();
-        mark.room.style.setProperty('--lx', `${lamp.x - box.left}px`);
-        mark.room.style.setProperty('--ly', `${lamp.y - box.top}px`);
-      }
+    let target = REST;
+    if (pointer) {
+      const p = pointer.matrixTransform(svg.getScreenCTM()!.inverse());
+      target = clampLight([p.x, p.y]);
     }
+    const [x, y] = light;
+    const dx = target[0] - x;
+    const dy = target[1] - y;
+    const moving = Math.hypot(dx, dy) >= 0.1;
+    light = moving ? [x + dx * ease, y + dy * ease] : target;
+    shadow.setAttribute('d', shadowPath(light));
 
     last = moving ? now : 0;
     frame = moving ? requestAnimationFrame(draw) : 0;

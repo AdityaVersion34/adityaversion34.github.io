@@ -2,8 +2,8 @@
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
 import EntryList from '../components/EntryList.astro';
-import Monogram from '../components/Monogram.astro';
 import Nav from '../components/Nav.astro';
+import Scene from '../components/Scene.astro';
 import { getEntries } from '../lib/content';
 
 const LIMIT = 5;
@@ -46,9 +46,9 @@ const sections = [
         <Contact />
       </footer>
     </div>
-    <!-- To replace the panel, swap Monogram for any other component. -->
-    <aside data-lamp-room>
-      <Monogram size="large" />
+    <!-- To replace the panel, swap Scene for any other component. -->
+    <aside>
+      <Scene />
     </aside>
   </div>
 </Base>
@@ -78,16 +78,9 @@ const sections = [
   }
 
   aside {
-    display: grid;
-    place-items: center;
     height: 14rem;
     overflow: hidden;
-    background: radial-gradient(
-        circle 32rem at var(--lx, 20%) var(--ly, 15%),
-        var(--lit),
-        var(--room)
-      )
-      var(--room);
+    background: var(--room);
   }
 
   @media (max-width: 59.99rem) {
@@ -99,6 +92,11 @@ const sections = [
       display: grid;
       grid-template-columns: minmax(0, 1fr);
     }
+  }
+
+  /* No data-theme means no JavaScript, so there would be no picture. */
+  :global(:root:not([data-theme])) aside {
+    display: none;
   }
 
   @media (min-width: 60rem) {

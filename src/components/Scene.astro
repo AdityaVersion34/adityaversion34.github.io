@@ -1,0 +1,43 @@
+---
+/** A random picture in text characters, lit by the pointer. It fills its parent. See src/scenes/. */
+---
+
+<canvas data-scene role="img" aria-label="A landscape drawn in text characters"></canvas>
+
+<style>
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--room);
+    cursor: crosshair;
+  }
+</style>
+
+<script>
+  import { playScene } from '../lib/play-scene';
+  import { decodeRelief } from '../lib/relief';
+  import { scenes } from '../scenes';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-scene]')!;
+  const chosen = new Map<string, (typeof scenes)[number]>(); // one per theme, for the whole visit
+  let stop = () => {};
+
+  async function show() {
+    const theme = document.documentElement.dataset.theme!;
+    if (!chosen.has(theme)) {
+      const suitable = scenes.filter(({ scene }) => scene.theme === theme);
+      chosen.set(theme, suitable[Math.floor(Math.random() * suitable.length)]!);
+    }
+    const { scene, relief } = chosen.get(theme)!;
+    const file = await fetch(relief);
+    const decoded = await decodeRelief(file.body!, scene.size);
+    if (theme !== document.documentElement.dataset.theme) return; // switched again meanwhile
+    stop();
+    stop = playScene(canvas, scene, decoded);
+    canvas.setAttribute('aria-label', scene.label);
+  }
+
+  document.addEventListener('themechange', show);
+  show();
+</script>
