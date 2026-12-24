@@ -1,0 +1,160 @@
+<!doctype html>
+<!-- A video with notes that follow it. Copy this folder, then change the video and NOTES. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Video with synced notes</title>
+    <link rel="stylesheet" href="../demo.css" />
+    <style>
+      body {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+        gap: 1.5rem;
+        padding: 1.5rem;
+      }
+
+      video {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+      }
+
+      input {
+        display: block;
+        width: 100%;
+        height: 2.75rem;
+        margin: 0;
+        accent-color: var(--accent);
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .controls button {
+        padding: 0 0.75rem;
+      }
+
+      #play {
+        width: 5rem;
+      }
+
+      #clock {
+        margin-left: auto;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      li button {
+        display: block;
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 0;
+        border-left: 2px solid var(--rule);
+        color: var(--muted);
+        text-align: left;
+      }
+
+      li button[aria-current='true'] {
+        border-color: var(--accent);
+        color: var(--ink);
+      }
+
+      li strong {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <video src="/videos/lamp.mp4" muted loop playsinline preload="auto" aria-label="A lamp circles the letters AV"></video>
+      <input type="range" min="0" max="8" step="0.01" value="0" aria-label="Time in the video" />
+      <div class="controls">
+        <button type="button" id="play">Play</button>
+        <button type="button" data-speed="0.5" aria-pressed="false">0.5×</button>
+        <button type="button" data-speed="1" aria-pressed="true">1×</button>
+        <button type="button" data-speed="2" aria-pressed="false">2×</button>
+        <span id="clock"></span>
+      </div>
+    </div>
+    <ol></ol>
+
+    <script>
+      // `at` is the second in the video where the note starts.
+      const NOTES = [
+        { at: 0, title: 'Top left', text: 'The shadow falls to the lower right.' },
+        { at: 1.5, title: 'Top right', text: 'It swings across to the lower left.' },
+        { at: 4, title: 'Bottom right', text: 'Now it points up and to the left.' },
+        { at: 5.5, title: 'Bottom left', text: 'Up and to the right, then back to the start.' },
+      ];
+
+      const video = document.querySelector('video');
+      const slider = document.querySelector('input');
+      const play = document.getElementById('play');
+      const clock = document.getElementById('clock');
+      const speeds = [...document.querySelectorAll('[data-speed]')];
+
+      const notes = NOTES.map(({ at, title, text }) => {
+        const button = document.createElement('button');
+        const heading = document.createElement('strong');
+        heading.textContent = title;
+        button.type = 'button';
+        button.append(heading, text);
+        button.addEventListener('click', () => {
+          video.currentTime = at;
+        });
+        const item = document.createElement('li');
+        item.append(button);
+        document.querySelector('ol').append(item);
+        return button;
+      });
+
+      function update() {
+        const time = video.currentTime;
+        slider.value = time;
+        clock.textContent = `${time.toFixed(1)} s`;
+        const current = NOTES.findLastIndex(({ at }) => at <= time);
+        notes.forEach((note, i) => note.setAttribute('aria-current', i === current));
+      }
+
+      // Follows every frame while playing; `timeupdate` alone fires about four times a second.
+      function follow() {
+        update();
+        if (!video.paused) requestAnimationFrame(follow);
+      }
+
+      video.addEventListener('loadedmetadata', () => {
+        slider.max = video.duration;
+      });
+      video.addEventListener('seeked', update);
+      video.addEventListener('play', () => {
+        play.textContent = 'Pause';
+        follow();
+      });
+      video.addEventListener('pause', () => {
+        play.textContent = 'Play';
+      });
+      play.addEventListener('click', () => (video.paused ? video.play() : video.pause()));
+      slider.addEventListener('input', () => {
+        video.currentTime = slider.value;
+      });
+      for (const button of speeds) {
+        button.addEventListener('click', () => {
+          video.playbackRate = Number(button.dataset.speed);
+          for (const other of speeds) other.setAttribute('aria-pressed', other === button);
+        });
+      }
+      update();
+    </script>
+  </body>
+</html>

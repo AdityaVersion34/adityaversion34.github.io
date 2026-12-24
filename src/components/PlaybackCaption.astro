@@ -1,0 +1,23 @@
+---
+/** A caption with the Pause button for something that plays by itself. See src/lib/autoplay.ts. */
+interface Props {
+  title: string;
+  caption?: string;
+}
+
+const { title, caption } = Astro.props;
+---
+
+<figcaption>
+  <span>{caption}</span>
+  <button type="button" data-playback={title} hidden></button>
+</figcaption>
+
+<style>
+  figcaption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+</style>

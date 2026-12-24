@@ -1,0 +1,83 @@
+---
+import PlaybackCaption from './PlaybackCaption.astro';
+
+interface Props {
+  /** File name in src/ascii/, without .ts */
+  name: string;
+  /** What the animation shows, for screen readers. */
+  title: string;
+  caption?: string;
+  fps?: number;
+  wide?: boolean;
+}
+
+const { name, title, caption, fps = 30, wide = false } = Astro.props;
+
+const art = import.meta.glob<(t: number) => string>('../ascii/*.ts', {
+  eager: true,
+  import: 'default',
+})[`../ascii/${name}.ts`];
+if (!art) throw new Error(`Ascii "${name}" not found: expected src/ascii/${name}.ts`);
+
+// The first frame is part of the page. Its longest line decides the text size.
+const firstFrame = art(0);
+const columns = Math.max(...firstFrame.split('\n').map((line) => line.length));
+---
+
+<figure class:list={{ wide }}>
+  <pre
+    role="img"
+    aria-label={title}
+    style={`--columns: ${columns}`}
+    data-ascii={name}
+    data-fps={fps}>{firstFrame}</pre>
+  <PlaybackCaption title={title} caption={caption} />
+</figure>
+
+<style>
+  figure {
+    container-type: inline-size;
+  }
+
+  /* A monospace character is about 0.6em wide, so this fits every column in the figure. */
+  pre {
+    display: grid;
+    justify-content: center;
+    padding: 1rem;
+    overflow: hidden;
+    background: var(--room);
+    font-family: var(--mono);
+    font-size: min(1rem, calc((100cqi - 2rem) / var(--columns) / 0.61));
+    font-variant-ligatures: none; /* some fonts would join characters such as === */
+    line-height: 1.2;
+  }
+</style>
+
+<script>
+  import { autoplay } from '../lib/autoplay';
+
+  const arts = import.meta.glob<(t: number) => string>('../ascii/*.ts', { import: 'default' });
+
+  for (const pre of document.querySelectorAll<HTMLPreElement>('[data-ascii]')) {
+    const art = await arts[`../ascii/${pre.dataset.ascii}.ts`]!();
+    const interval = 1000 / Number(pre.dataset.fps);
+    const button = pre.parentElement!.querySelector<HTMLButtonElement>('[data-playback]')!;
+    let elapsed = 0;
+    let last = 0;
+    let request = 0;
+
+    function tick(now: number) {
+      request = requestAnimationFrame(tick);
+      if (now - last < interval - 4) return; // 4ms of slack, or 30fps would drop frames at 60Hz
+      if (last) elapsed += now - last;
+      last = now;
+      pre.textContent = art(elapsed / 1000);
+    }
+
+    autoplay(pre, button, (playing) => {
+      cancelAnimationFrame(request);
+      last = 0;
+      if (playing) request = requestAnimationFrame(tick);
+    });
+  }
+</script>

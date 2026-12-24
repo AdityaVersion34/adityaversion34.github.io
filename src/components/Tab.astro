@@ -1,0 +1,24 @@
+---
+/** One tab inside <Tabs>. */
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<section class="flow" data-tab={title}>
+  <p class="title ui">{title}</p>
+  <slot />
+</section>
+
+<style>
+  .title {
+    font-weight: 600;
+  }
+
+  /* With JavaScript the tab bar shows the titles instead. */
+  :global([data-theme]) .title {
+    display: none;
+  }
+</style>

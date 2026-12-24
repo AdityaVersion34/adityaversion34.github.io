@@ -4,7 +4,8 @@ import { existsSync } from 'node:fs';
 interface Props {
   /** Folder name in public/demos/ */
   name: string;
-  height?: number;
+  /** Pixels, or "auto" to follow the height of the demo's content. */
+  height?: number | 'auto';
   caption?: string;
   wide?: boolean;
 }
@@ -19,9 +20,9 @@ if (!existsSync(file)) throw new Error(`Demo "${name}" not found: expected ${fil
   <iframe
     src={`/demos/${name}/index.html`}
     title={caption ?? name}
-    height={height}
+    height={height === 'auto' ? 420 : height}
     loading="lazy"
-    data-demo></iframe>
+    data-demo={height === 'auto' ? 'auto' : ''}></iframe>
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
 
@@ -34,8 +35,15 @@ if (!existsSync(file)) throw new Error(`Demo "${name}" not found: expected ${fil
   }
 
   for (const frame of frames) {
-    frame.addEventListener('load', () => syncTheme(frame));
-    syncTheme(frame); // it may have loaded before this script ran
+    const setUp = () => {
+      syncTheme(frame);
+      if (frame.dataset.demo !== 'auto') return;
+      const demo = frame.contentDocument!.documentElement;
+      new ResizeObserver(() => (frame.height = String(demo.offsetHeight))).observe(demo);
+    };
+    frame.addEventListener('load', setUp);
+    // It may have loaded before this script ran. Until then it holds an empty page.
+    if (frame.contentDocument?.URL !== 'about:blank') setUp();
   }
   document.addEventListener('themechange', () => frames.forEach(syncTheme));
 </script>

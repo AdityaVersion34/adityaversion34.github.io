@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 132" width="600" height="132" fill="none" stroke="currentColor" stroke-width="1.5" font-family="'Instrument Sans Variable', sans-serif" font-size="15">
+  <rect x="1" y="41" width="140" height="50"/>
+  <rect x="230" y="41" width="140" height="50" stroke="var(--accent)"/>
+  <rect x="459" y="1" width="140" height="50"/>
+  <rect x="459" y="81" width="140" height="50"/>
+  <path d="M141 66h81m-8-5 8 5-8 5M370 66h40V26h41m-8-5 8 5-8 5M410 66v40h41m-8-5 8 5-8 5"/>
+  <g fill="currentColor" stroke="none" text-anchor="middle">
+    <text x="71" y="71">Image</text>
+    <text x="300" y="71" fill="var(--accent)">Model</text>
+    <text x="529" y="31">Plan</text>
+    <text x="529" y="111">Action</text>
+  </g>
+</svg>

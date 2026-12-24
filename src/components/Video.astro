@@ -1,18 +1,25 @@
 ---
+import PlaybackCaption from './PlaybackCaption.astro';
+
 interface Props {
-  /** A YouTube URL, or a video file such as /videos/clip.mp4 */
+  /** A YouTube URL, a file such as /videos/clip.mp4, or the full address of a video file. */
   src: string;
   title: string;
   caption?: string;
+  /** Plays silently on repeat while on screen, like a GIF. */
+  loop?: boolean;
+  /** Image to show before a video file starts. */
+  poster?: string;
+  wide?: boolean;
 }
 
-const { src, title, caption } = Astro.props;
+const { src, title, caption, loop = false, poster, wide = false } = Astro.props;
 const youtubeId = src.match(
   /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/)|youtu\.be\/)([\w-]{11})/,
 )?.[1];
 ---
 
-<figure>
+<figure class:list={{ wide }}>
   {
     youtubeId ? (
       <iframe
@@ -23,10 +30,26 @@ const youtubeId = src.match(
         referrerpolicy="strict-origin-when-cross-origin"
       />
     ) : (
-      <video src={src} title={title} controls preload="metadata" />
+      <video
+        src={src}
+        aria-label={title}
+        poster={poster}
+        controls
+        preload="metadata"
+        playsinline
+        loop={loop}
+        muted={loop}
+        data-loop={loop}
+      />
     )
   }
-  {caption && <figcaption>{caption}</figcaption>}
+  {
+    loop && !youtubeId ? (
+      <PlaybackCaption title={title} caption={caption} />
+    ) : (
+      caption && <figcaption>{caption}</figcaption>
+    )
+  }
 </figure>
 
 <style>
@@ -34,7 +57,24 @@ const youtubeId = src.match(
     aspect-ratio: 16 / 9;
   }
 
+  /* 16:9 only until the real size is known. */
   video {
+    display: block;
     width: 100%;
+    aspect-ratio: auto 16 / 9;
   }
 </style>
+
+<script>
+  import { autoplay } from '../lib/autoplay';
+
+  for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-loop]')) {
+    const button = video.closest('figure')!.querySelector<HTMLButtonElement>('[data-playback]')!;
+    video.controls = false; // they stay for readers without JavaScript
+    autoplay(video, button, (playing) => {
+      if (!playing) return video.pause();
+      // Rejects when scrolled away mid-load, or when a phone in low-power mode refuses to autoplay.
+      video.play().catch(() => (video.controls = video.paused));
+    });
+  }
+</script>

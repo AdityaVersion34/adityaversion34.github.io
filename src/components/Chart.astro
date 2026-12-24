@@ -1,0 +1,133 @@
+---
+import { autoType, csvParse } from 'd3';
+import type { ChartOptions, Row } from '../lib/chart';
+
+interface Props extends ChartOptions {
+  /** Rows as objects, or the text of a CSV file imported with ?raw. */
+  data: Row[] | string;
+  /** Adds a linear/log switch for the y axis. */
+  log?: boolean;
+  caption?: string;
+  wide?: boolean;
+}
+
+const { data, log = false, caption, wide = false, ...options } = Astro.props;
+const { title, x, y, series, label, error, type, height = 360 } = options;
+
+const rows = typeof data === 'string' ? csvParse<Row, string>(data, autoType) : data;
+for (const column of [x, y, series, label, error]) {
+  if (column && !rows.some((row) => column in row)) {
+    const columns = Object.keys(rows[0] ?? {}).join(', ');
+    throw new Error(`Chart "${title}" has no column "${column}". Its columns: ${columns}`);
+  }
+}
+
+// Dates cannot survive the trip to the browser, so mark the column to turn them back.
+const hasDates =
+  type !== 'bar' &&
+  rows.every(({ [x]: value }) => value instanceof Date || /^\d{4}-\d\d(-\d\d)?$/.test(String(value)));
+---
+
+<figure class:list={{ wide }}>
+  <div class="head ui">
+    <p>{title}</p>
+    {
+      log && (
+        <div class="scale" role="group" aria-label="Scale">
+          <button type="button" aria-pressed="true">
+            Linear
+          </button>
+          <button type="button" aria-pressed="false" data-log>
+            Log
+          </button>
+        </div>
+      )
+    }
+  </div>
+  <div
+    class="chart ui"
+    style={`min-height: ${height}px`}
+    data-chart={JSON.stringify({ rows, options, hasDates })}
+  >
+    <noscript>This chart needs JavaScript.</noscript>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+    min-height: 44px; /* as tall as the switch, so charts in a row line up */
+    margin-bottom: 0.5rem;
+  }
+
+  .head p {
+    font-weight: 600;
+  }
+
+  .scale {
+    display: flex;
+    gap: 1rem;
+  }
+
+  /* No data-theme means no JavaScript, so the switch could not do anything. */
+  :global(:root:not([data-theme])) .scale {
+    display: none;
+  }
+
+  .chart {
+    --plot-background: var(--paper);
+  }
+
+  /* The legend that Observable Plot draws above the chart. */
+  .chart :global(figure > div) {
+    margin-bottom: 0;
+    font: inherit;
+  }
+</style>
+
+<script>
+  import { drawChart, type ChartOptions, type Row } from '../lib/chart';
+
+  for (const chart of document.querySelectorAll<HTMLElement>('[data-chart]')) {
+    const { rows, options, hasDates } = JSON.parse(chart.dataset.chart!) as {
+      rows: Row[];
+      options: ChartOptions;
+      hasDates: boolean;
+    };
+    if (hasDates) for (const row of rows) row[options.x] = new Date(row[options.x]!);
+
+    const buttons = chart.parentElement!.querySelectorAll<HTMLButtonElement>('.scale button');
+    let width = 0;
+    let log = false;
+
+    function draw() {
+      const plot = drawChart(rows, options, width, log);
+      const svg = plot.querySelector<SVGElement>(':scope > svg') ?? plot;
+      // One image with one name. Plot also names each layer inside, which is not valid on a <g>.
+      for (const layer of svg.querySelectorAll('[aria-label]')) layer.removeAttribute('aria-label');
+      svg.setAttribute('role', 'img');
+      chart.replaceChildren(plot);
+    }
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        log = 'log' in button.dataset;
+        for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+        draw();
+      });
+    }
+
+    // Also draws the first time, and when a hidden tab with a chart is opened.
+    new ResizeObserver(([entry]) => {
+      const next = Math.floor(entry!.contentRect.width);
+      if (next === 0 || next === width) return;
+      width = next;
+      draw();
+    }).observe(chart);
+  }
+</script>

@@ -1,8 +1,14 @@
 ---
+import 'katex/dist/katex.min.css';
 import { render } from 'astro:content';
 import Page from './Page.astro';
+import Ascii from '../components/Ascii.astro';
+import Chart from '../components/Chart.astro';
 import Demo from '../components/Demo.astro';
 import Figure from '../components/Figure.astro';
+import Row from '../components/Row.astro';
+import Tab from '../components/Tab.astro';
+import Tabs from '../components/Tabs.astro';
 import Video from '../components/Video.astro';
 import type { Entry } from '../lib/content';
 
@@ -26,7 +32,7 @@ const linkText = link && new URL(link).hostname === 'github.com' ? 'Source' : 'V
       {link && <a href={link}>{linkText}</a>}
     </p>
   </header>
-  <Content components={{ Demo, Video, Figure }} />
+  <Content components={{ Ascii, Chart, Demo, Figure, Row, Tab, Tabs, Video }} />
 </Page>
 
 <style>

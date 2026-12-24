@@ -1,0 +1,23 @@
+---
+/** Puts whatever is inside side by side, as many as fit. On phones they stack. */
+interface Props {
+  wide?: boolean;
+}
+
+const { wide = false } = Astro.props;
+---
+
+<div class:list={['row', { wide }]}><slot /></div>
+
+<style>
+  .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  .row > :global(*) {
+    min-width: 0;
+  }
+</style>

@@ -15,6 +15,14 @@
   --lit: light-dark(#f8f9f7, #2a2620);
   --shadow: light-dark(#c5cbcd, #07090a);
 
+  /* Chart series, in order. */
+  --c1: var(--accent);
+  --c2: light-dark(#2b6a99, #7db8e0);
+  --c3: light-dark(#4a7538, #9ac47e);
+  --c4: light-dark(#a3405a, #e896a8);
+  --c5: light-dark(#6a57a5, #b5a6e6);
+  --c6: var(--muted);
+
   --serif: 'Newsreader Variable', Georgia, serif;
   --sans: 'Instrument Sans Variable', system-ui, sans-serif;
   --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
@@ -69,7 +77,13 @@ h3 {
   font-size: 1.2rem;
 }
 
-p {
+p,
+ul,
+ol,
+pre,
+table,
+blockquote,
+figure {
   margin: 0;
 }
 
@@ -121,6 +135,11 @@ a {
 
 .muted {
   color: var(--muted);
+}
+
+/* Space between blocks inside a tab, a cell of a row, or a details block. */
+:is(.flow, .row > div, .prose details) > * + * {
+  margin-top: 1rem;
 }
 
 /* Text column on the left; anything with class="wide" may use the full 62rem. */
@@ -180,6 +199,52 @@ a {
 
 .prose th {
   font-weight: 600;
+}
+
+.prose summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.prose hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+/* Text buttons: Pause, tabs, the chart scale switch. */
+.prose button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 0.9375rem/1.6 var(--sans);
+  cursor: pointer;
+  transition: color 150ms ease-out;
+}
+
+.prose button:is([aria-pressed='true'], [aria-selected='true']) {
+  color: var(--accent);
+}
+
+.prose button[aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) {
+  .prose button:hover {
+    color: var(--accent);
+  }
+}
+
+.prose .katex {
+  font-size: 1.1em;
+}
+
+.prose .katex-display {
+  overflow: auto hidden;
 }
 
 .prose iframe {

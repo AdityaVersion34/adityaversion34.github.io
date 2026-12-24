@@ -1,0 +1,95 @@
+---
+/** Shows one <Tab> at a time. Without JavaScript, all of them, one after another. */
+interface Props {
+  wide?: boolean;
+}
+
+const { wide = false } = Astro.props;
+---
+
+<div class:list={['tabs', { wide }]} data-tabs>
+  <div class="bar ui" role="tablist"></div>
+  <slot />
+</div>
+
+<style>
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .bar :global(button) {
+    border-bottom: 2px solid transparent;
+  }
+
+  .bar :global(button[aria-selected='true']) {
+    border-color: currentColor;
+  }
+
+  :global(:root:not([data-theme])) .bar {
+    display: none;
+  }
+
+  :global(:root:not([data-theme])) .tabs > :global(section + section) {
+    margin-top: 2rem;
+  }
+
+  /* Avoids a flash of every tab before the script runs. */
+  :global([data-theme]) .tabs:not([data-ready]) > :global(section ~ section) {
+    display: none;
+  }
+
+  :global([data-theme]) .tabs:not([data-ready]) > .bar {
+    height: 45px;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((tabs, i) => {
+    const bar = tabs.querySelector<HTMLElement>('[role=tablist]')!;
+    const panels = [...tabs.querySelectorAll<HTMLElement>(':scope > [data-tab]')];
+
+    const buttons = panels.map((panel, j) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.role = 'tab';
+      button.id = `tab-${i}-${j}`;
+      button.textContent = panel.dataset.tab!;
+      panel.id = `tabpanel-${i}-${j}`;
+      panel.role = 'tabpanel';
+      panel.setAttribute('aria-labelledby', button.id);
+      button.setAttribute('aria-controls', panel.id);
+      return button;
+    });
+
+    function select(index: number) {
+      buttons.forEach((button, j) => {
+        button.setAttribute('aria-selected', String(j === index));
+        button.tabIndex = j === index ? 0 : -1;
+        panels[j]!.hidden = j !== index;
+      });
+    }
+
+    buttons.forEach((button, j) => button.addEventListener('click', () => select(j)));
+    bar.addEventListener('keydown', (event) => {
+      const current = buttons.indexOf(event.target as HTMLButtonElement);
+      const next = {
+        ArrowRight: (current + 1) % buttons.length,
+        ArrowLeft: (current - 1 + buttons.length) % buttons.length,
+        Home: 0,
+        End: buttons.length - 1,
+      }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      select(next);
+      buttons[next]!.focus();
+    });
+
+    select(0);
+    bar.append(...buttons);
+    tabs.dataset.ready = '';
+  });
+</script>

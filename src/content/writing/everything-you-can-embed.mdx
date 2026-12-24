@@ -7,6 +7,9 @@ draft: true
 
 import photo from '../../assets/aditya.jpg';
 import screenshot from '../../assets/home.png';
+import diagram from '../../assets/sample-diagram.svg';
+import runs from '../../data/sample-runs.csv?raw';
+import ablation from '../../data/sample-ablation.csv?raw';
 
 This draft shows up in `npm run dev` and is never published. Copy any piece of it into a real post.
 
@@ -25,10 +28,17 @@ Link to [another page](/projects/) or [another site](https://github.com/AdityaVe
 
 > A quotation goes behind a greater-than sign.
 
-| Format | Use it for               |
-| ------ | ------------------------ |
-| `.md`  | Text, images and code    |
-| `.mdx` | Those, plus components   |
+| Format | Use it for             |
+| ------ | ---------------------- |
+| `.md`  | Text, images and code  |
+| `.mdx` | Those, plus components |
+
+<details>
+<summary>Something to open</summary>
+
+Extra detail that most readers can skip.
+
+</details>
 
 ## Code
 
@@ -39,16 +49,109 @@ def attention(q, k, v):
     return scores.softmax(dim=-1) @ v  # one row per query
 ```
 
+## Math
+
+Between dollar signs, like $z' = K_1 / z$, or on its own line:
+
+$$
+\begin{pmatrix} x & y & z \end{pmatrix} =
+\begin{pmatrix} R_2 + R_1 \cos\theta & R_1 \sin\theta & 0 \end{pmatrix}
+\begin{pmatrix} \cos\phi & 0 & \sin\phi \\ 0 & 1 & 0 \\ -\sin\phi & 0 & \cos\phi \end{pmatrix}
+$$
+
 ## Images
 
 <Figure src={photo} alt="Aditya Venkatesh" caption="An image with a caption." />
 
 <Figure src={screenshot} alt="The home page of this site, with the AV monogram on the right" caption="A wide figure uses the full width of the page." wide />
 
+<Figure src={diagram} alt="An image goes into a model, which produces a plan and an action" caption="An inline SVG follows the theme." inline />
+
+## Charts
+
+<Row wide>
+  <Chart
+    title="Score by release (made-up data)"
+    data={runs}
+    type="step"
+    x="date"
+    y="score"
+    label="model"
+    xLabel="Release date"
+    yLabel="Score"
+    log
+    caption="Points with labels, and a switch for the scale."
+  />
+  <Chart
+    title="Success rate (made-up data)"
+    data={ablation}
+    type="bar"
+    x="task"
+    y="success"
+    series="variant"
+    error="error"
+    label="success"
+    format=".0%"
+    xLabel=""
+    yLabel="Success rate"
+    caption="Groups, values and error bars."
+  />
+</Row>
+
+<Chart
+  title="Loss (made-up data)"
+  data={[
+    { step: 0, loss: 4.1, run: 'Small' },
+    { step: 1000, loss: 2.6, run: 'Small' },
+    { step: 2000, loss: 2.2, run: 'Small' },
+    { step: 3000, loss: 2.0, run: 'Small' },
+    { step: 0, loss: 4.2, run: 'Large' },
+    { step: 1000, loss: 2.1, run: 'Large' },
+    { step: 2000, loss: 1.5, run: 'Large' },
+    { step: 3000, loss: 1.2, run: 'Large' },
+  ]}
+  x="step"
+  y="loss"
+  series="run"
+  height={280}
+  caption="The data can also go straight into the post."
+/>
+
 ## Video
 
 <Video src="https://www.youtube.com/watch?v=kCc8FmEb1nY" title="Let's build GPT, by Andrej Karpathy" caption="A YouTube video." />
 
-## Demo
+<Video src="/videos/lamp.mp4" title="A lamp circles the letters AV" caption="A silent clip that plays while it is on screen." loop />
 
-<Demo name="_template" caption="The starter demo." />
+## Tabs and side by side
+
+<Tabs>
+  <Tab title="Clip and text">
+    <Row>
+      <Video src="/videos/lamp.mp4" title="A lamp circles the letters AV" loop />
+      <div>
+        **What it shows**
+
+        The shadow always points away from the lamp.
+      </div>
+    </Row>
+  </Tab>
+  <Tab title="Chart">
+    <Chart title="Score by release (made-up data)" data={runs} type="dot" x="date" y="score" label="score" />
+  </Tab>
+  <Tab title="Text">
+    Anything can go in a tab.
+
+    It can have several paragraphs.
+  </Tab>
+</Tabs>
+
+## ASCII animation
+
+<Ascii name="donut" title="A spinning donut drawn with text characters" caption="After Andy Sloane's donut.c." />
+
+## Demos
+
+<Demo name="_template" caption="The starter demo." height={240} />
+
+<Demo name="synced-video" caption="A video with notes that follow it. Drag the slider, or click a note." height="auto" wide />
