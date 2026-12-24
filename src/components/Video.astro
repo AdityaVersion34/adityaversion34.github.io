@@ -1,0 +1,40 @@
+---
+interface Props {
+  /** A YouTube URL, or a video file such as /videos/clip.mp4 */
+  src: string;
+  title: string;
+  caption?: string;
+}
+
+const { src, title, caption } = Astro.props;
+const youtubeId = src.match(
+  /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/)|youtu\.be\/)([\w-]{11})/,
+)?.[1];
+---
+
+<figure>
+  {
+    youtubeId ? (
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${youtubeId}`}
+        title={title}
+        loading="lazy"
+        allow="encrypted-media; fullscreen; picture-in-picture"
+        referrerpolicy="strict-origin-when-cross-origin"
+      />
+    ) : (
+      <video src={src} title={title} controls preload="metadata" />
+    )
+  }
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  iframe {
+    aspect-ratio: 16 / 9;
+  }
+
+  video {
+    width: 100%;
+  }
+</style>

@@ -1,0 +1,54 @@
+---
+title: Everything you can embed
+summary: A working example of everything a post can contain.
+date: 2026-12-25
+draft: true
+---
+
+import photo from '../../assets/aditya.jpg';
+import screenshot from '../../assets/home.png';
+
+This draft shows up in `npm run dev` and is never published. Copy any piece of it into a real post.
+
+## Text
+
+Link to [another page](/projects/) or [another site](https://github.com/AdityaVersion34). Make words **bold** or _italic_, and write `inline code` between backticks.
+
+### A smaller heading
+
+- A list item
+- Another one
+  - Indented under it
+
+1. First step
+2. Second step
+
+> A quotation goes behind a greater-than sign.
+
+| Format | Use it for               |
+| ------ | ------------------------ |
+| `.md`  | Text, images and code    |
+| `.mdx` | Those, plus components   |
+
+## Code
+
+```python
+def attention(q, k, v):
+    """Scaled dot-product attention."""
+    scores = q @ k.transpose(-2, -1) / k.size(-1) ** 0.5
+    return scores.softmax(dim=-1) @ v  # one row per query
+```
+
+## Images
+
+<Figure src={photo} alt="Aditya Venkatesh" caption="An image with a caption." />
+
+<Figure src={screenshot} alt="The home page of this site, with the AV monogram on the right" caption="A wide figure uses the full width of the page." wide />
+
+## Video
+
+<Video src="https://www.youtube.com/watch?v=kCc8FmEb1nY" title="Let's build GPT, by Andrej Karpathy" caption="A YouTube video." />
+
+## Demo
+
+<Demo name="_template" caption="The starter demo." />

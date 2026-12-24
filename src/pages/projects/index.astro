@@ -1,0 +1,10 @@
+---
+import EntryList from '../../components/EntryList.astro';
+import Page from '../../layouts/Page.astro';
+import { getEntries } from '../../lib/content';
+---
+
+<Page title="Projects" description="Projects by Aditya Venkatesh.">
+  <h1>Projects</h1>
+  <EntryList entries={await getEntries('projects')} />
+</Page>

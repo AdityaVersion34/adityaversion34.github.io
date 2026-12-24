@@ -1,0 +1,225 @@
+@import '@fontsource-variable/newsreader/wght.css';
+@import '@fontsource-variable/newsreader/wght-italic.css';
+@import '@fontsource-variable/instrument-sans/wght.css';
+
+/* Colours are light-dark(light, dark). */
+:root {
+  color-scheme: light dark;
+
+  --paper: light-dark(#f6f7f5, #14171a);
+  --ink: light-dark(#15181c, #e8eaea);
+  --muted: light-dark(#5b626a, #9aa2a9);
+  --rule: light-dark(#d5d9db, #2c3136);
+  --accent: light-dark(#8a5a00, #f0b95b);
+  --room: light-dark(#e9ecec, #101315);
+  --lit: light-dark(#f8f9f7, #2a2620);
+  --shadow: light-dark(#c5cbcd, #07090a);
+
+  --serif: 'Newsreader Variable', Georgia, serif;
+  --sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.125rem/1.6 var(--serif);
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 2.25rem;
+}
+
+h2 {
+  font-size: 1.5rem;
+}
+
+h3 {
+  font-size: 1.2rem;
+}
+
+p {
+  margin: 0;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline 1px var(--rule);
+  text-underline-offset: 0.2em;
+  transition:
+    color 150ms ease-out,
+    text-decoration-color 150ms ease-out;
+}
+
+@media (hover: hover) {
+  a:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.skip {
+  position: absolute;
+  z-index: 1;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--paper);
+  font: 0.9375rem/1.6 var(--sans);
+}
+
+.skip:not(:focus) {
+  clip-path: inset(50%);
+}
+
+.ui {
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Text column on the left; anything with class="wide" may use the full 62rem. */
+.prose {
+  display: grid;
+  grid-template-columns: [wide-start text-start] minmax(0, 38rem) [text-end] minmax(0, 1fr) [wide-end];
+}
+
+.prose > * {
+  grid-column: text;
+  min-width: 0;
+  margin: 1.5rem 0 0;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose > .wide {
+  grid-column: wide;
+}
+
+.prose > h2 {
+  margin-top: 3rem;
+}
+
+.prose > h3 {
+  margin-top: 2rem;
+}
+
+.prose > :is(h2, h3) + * {
+  margin-top: 0.5rem;
+}
+
+.prose :is(ul, ol) {
+  padding-left: 1.5rem;
+}
+
+.prose blockquote {
+  padding-left: 1rem;
+  border-left: 2px solid var(--rule);
+  font-style: italic;
+}
+
+.prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font: 0.9375rem/1.6 var(--sans);
+}
+
+.prose :is(th, td) {
+  padding: 0.5rem 1.5rem 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+
+.prose th {
+  font-weight: 600;
+}
+
+.prose iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
+.prose figcaption {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font: 0.9375rem/1.6 var(--sans);
+}
+
+.prose :is(figure > img, figure > video, p > img) {
+  display: block;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.875em;
+}
+
+.astro-code {
+  padding: 1rem;
+  overflow-x: auto;
+  background: var(--room);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.astro-code,
+.astro-code span {
+  color: light-dark(var(--shiki-light), var(--shiki-dark));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}

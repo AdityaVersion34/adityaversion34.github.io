@@ -1,0 +1,12 @@
+---
+import EntryList from '../../components/EntryList.astro';
+import Page from '../../layouts/Page.astro';
+import { getEntries } from '../../lib/content';
+
+const entries = await getEntries('writing');
+---
+
+<Page title="Writing" description="Writing by Aditya Venkatesh.">
+  <h1>Writing</h1>
+  {entries.length > 0 ? <EntryList entries={entries} /> : <p>Nothing published yet.</p>}
+</Page>

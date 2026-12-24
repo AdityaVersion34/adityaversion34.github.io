@@ -1,0 +1,13 @@
+---
+import EntryPage from '../../layouts/EntryPage.astro';
+import { getEntries } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const entries = await getEntries('writing');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+---
+
+<EntryPage entry={entry} />

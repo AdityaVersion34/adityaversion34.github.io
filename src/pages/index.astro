@@ -1,0 +1,121 @@
+---
+import Base from '../layouts/Base.astro';
+import Contact from '../components/Contact.astro';
+import EntryList from '../components/EntryList.astro';
+import Monogram from '../components/Monogram.astro';
+import Nav from '../components/Nav.astro';
+import { getEntries } from '../lib/content';
+
+const LIMIT = 5;
+const sections = [
+  { title: 'Projects', href: '/projects/', all: 'All projects', entries: await getEntries('projects') },
+  { title: 'Writing', href: '/writing/', all: 'All writing', entries: await getEntries('writing') },
+].filter(({ entries }) => entries.length > 0);
+---
+
+<Base
+  title="Aditya Venkatesh"
+  description="Aditya Venkatesh, computer engineering senior at UIUC. Projects, writing and resume."
+>
+  <div class="split">
+    <div class="column">
+      <header>
+        <h1>Aditya Venkatesh</h1>
+        <Nav />
+      </header>
+      <main id="main">
+        <p>
+          I'm a computer engineering senior at UIUC. I'm currently interested in generative AI,
+          particularly in LLMs at the moment.
+        </p>
+        {
+          sections.map(({ title, href, all, entries }) => (
+            <section>
+              <h2>{title}</h2>
+              <EntryList entries={entries.slice(0, LIMIT)} />
+              {entries.length > LIMIT && (
+                <a class="ui" href={href}>
+                  {all}
+                </a>
+              )}
+            </section>
+          ))
+        }
+      </main>
+      <footer>
+        <Contact />
+      </footer>
+    </div>
+    <!-- To replace the panel, swap Monogram for any other component. -->
+    <aside data-lamp-room>
+      <Monogram size="large" />
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .column {
+    padding: 1.25rem;
+  }
+
+  h1 {
+    font-size: clamp(2.25rem, 4vw, 3rem);
+    line-height: 1.1;
+  }
+
+  header {
+    display: grid;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+  }
+
+  section {
+    margin-top: 3rem;
+  }
+
+  footer {
+    margin-top: 3rem;
+  }
+
+  aside {
+    display: grid;
+    place-items: center;
+    height: 14rem;
+    overflow: hidden;
+    background: radial-gradient(
+        circle 32rem at var(--lx, 20%) var(--ly, 15%),
+        var(--lit),
+        var(--room)
+      )
+      var(--room);
+  }
+
+  @media (max-width: 59.99rem) {
+    aside {
+      grid-row: 1;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 40rem) 1fr;
+    }
+
+    .column {
+      padding: 3rem;
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      border-left: 1px solid var(--rule);
+    }
+  }
+</style>

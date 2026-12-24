@@ -1,0 +1,49 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import { getEntries } from '../lib/content';
+
+const hasWriting = (await getEntries('writing')).length > 0;
+const links = [
+  ['Projects', '/projects/'],
+  ...(hasWriting ? [['Writing', '/writing/']] : []),
+  ['About', '/about/'],
+  ['Resume', '/resume.pdf'],
+] as [string, string][];
+
+const { pathname } = Astro.url;
+---
+
+<nav class="ui" aria-label="Main">
+  {
+    links.map(([label, href]) => (
+      <a
+        href={href}
+        aria-current={pathname === href ? 'page' : pathname.startsWith(href) ? 'true' : undefined}
+      >
+        {label}
+      </a>
+    ))
+  }
+  <ThemeToggle />
+</nav>
+
+<style>
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.5rem;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration-color: transparent;
+  }
+
+  a[aria-current] {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+</style>

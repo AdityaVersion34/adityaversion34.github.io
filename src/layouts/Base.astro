@@ -1,0 +1,41 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <script is:inline>
+      // Runs before first paint, so a stored theme never flashes the other one.
+      {
+        const systemDark = matchMedia('(prefers-color-scheme: dark)');
+        const applyTheme = () => {
+          document.documentElement.dataset.theme =
+            localStorage.theme ?? (systemDark.matches ? 'dark' : 'light');
+          document.dispatchEvent(new Event('themechange'));
+        };
+        applyTheme();
+        systemDark.addEventListener('change', applyTheme);
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>

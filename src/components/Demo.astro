@@ -1,0 +1,41 @@
+---
+import { existsSync } from 'node:fs';
+
+interface Props {
+  /** Folder name in public/demos/ */
+  name: string;
+  height?: number;
+  caption?: string;
+  wide?: boolean;
+}
+
+const { name, height = 420, caption, wide = false } = Astro.props;
+
+const file = `public/demos/${name}/index.html`;
+if (!existsSync(file)) throw new Error(`Demo "${name}" not found: expected ${file}`);
+---
+
+<figure class:list={{ wide }}>
+  <iframe
+    src={`/demos/${name}/index.html`}
+    title={caption ?? name}
+    height={height}
+    loading="lazy"
+    data-demo></iframe>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+  const frames = document.querySelectorAll<HTMLIFrameElement>('iframe[data-demo]');
+
+  function syncTheme(frame: HTMLIFrameElement) {
+    const demo = frame.contentDocument?.documentElement;
+    if (demo) demo.dataset.theme = document.documentElement.dataset.theme;
+  }
+
+  for (const frame of frames) {
+    frame.addEventListener('load', () => syncTheme(frame));
+    syncTheme(frame); // it may have loaded before this script ran
+  }
+  document.addEventListener('themechange', () => frames.forEach(syncTheme));
+</script>

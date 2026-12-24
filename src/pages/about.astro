@@ -1,0 +1,18 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/aditya.jpg';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="About" description="Aditya Venkatesh is a computer engineering senior at UIUC.">
+  <h1>About</h1>
+  <Image src={photo} alt="Aditya Venkatesh" width={240} height={240} densities={[1, 2]} />
+  <p>
+    My name is Aditya Venkatesh, and I'm a computer engineering senior at UIUC. I'm currently
+    interested in generative AI, particularly in LLMs at the moment.
+  </p>
+  <p>
+    You can email me at:{" "}
+    <a href="mailto:aditya34@illinois.edu">aditya34@illinois.edu</a>
+  </p>
+</Page>

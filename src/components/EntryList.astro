@@ -1,0 +1,51 @@
+---
+import type { Entry } from '../lib/content';
+
+interface Props {
+  entries: Entry[];
+}
+
+const { entries } = Astro.props;
+---
+
+<ul role="list">
+  {
+    entries.map(({ id, collection, data }) => (
+      <li>
+        <a class="ui" href={`/${collection}/${id}/`}>{data.title}</a>
+        <span class="ui muted">{data.date.getUTCFullYear()}</span>
+        <p class="muted">{data.summary}</p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0 1.5rem;
+    padding: 1rem 0;
+  }
+
+  li + li {
+    border-top: 1px solid var(--rule);
+  }
+
+  a {
+    justify-self: start;
+    font-weight: 600;
+  }
+
+  p {
+    grid-column: 1 / -1;
+    font-size: 1rem;
+  }
+</style>

@@ -1,0 +1,77 @@
+---
+import Base from './Base.astro';
+import Contact from '../components/Contact.astro';
+import Monogram from '../components/Monogram.astro';
+import Nav from '../components/Nav.astro';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<Base title={`${title} | Aditya Venkatesh`} description={description}>
+  <div class="page">
+    <header>
+      <a class="home" href="/"><Monogram size="small" /><span>Aditya Venkatesh</span></a>
+      <Nav />
+    </header>
+    <main id="main" class="prose">
+      <slot />
+    </main>
+    <footer>
+      <Contact />
+    </footer>
+  </div>
+</Base>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    max-width: 65rem;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 1.5rem;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 2rem;
+    margin-bottom: 4rem;
+  }
+
+  .home {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.5rem; /* room for the monogram's shadow */
+    min-height: 44px;
+    font-size: 1.25rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  main {
+    flex: 1;
+    align-content: start;
+  }
+
+  footer {
+    margin-top: 5rem;
+  }
+
+  @media (max-width: 40rem) {
+    .page {
+      padding: 1.25rem;
+    }
+
+    header {
+      margin-bottom: 2.5rem;
+    }
+  }
+</style>
